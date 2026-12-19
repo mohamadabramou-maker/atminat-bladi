@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>المساعد الذكي - أثمنة بلادي</title>
+  <style>
+    body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#eef6ef;margin:0;padding:24px 18px 146px;color:#0f2116}
+    .wrap{max-width:920px;margin:0 auto;display:grid;gap:18px}
+    .topbar{background:#fff;border:1px solid #cfe0d3;border-radius:20px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 12px 30px rgba(17,75,40,.08)}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:950;font-size:1.15rem;color:#14532d;text-decoration:none}
+    .brand img{width:42px;height:42px;border-radius:12px;object-fit:contain;background:#fff;border:1px solid #cfe0d3;padding:2px}
+    .card{background:#fff;border:1px solid #cfe0d3;border-radius:22px;padding:22px;box-shadow:0 12px 30px rgba(17,75,40,.08);display:grid;gap:14px}
+    .chat{background:#f4fbf5;border:1px solid #cfe0d3;border-radius:16px;padding:16px;min-height:240px;max-height:420px;overflow-y:auto}
+    .msg{padding:10px 14px;border-radius:14px;margin-bottom:10px;white-space:pre-line;line-height:1.6;font-weight:600}
+    .user{background:#dcfce7;color:#14532d;margin-left:15%}
+    .bot{background:#ffffff;border:1px solid #cfe0d3;color:#0f2116;margin-right:15%}
+    .composer{display:flex;gap:10px;flex-wrap:wrap}
+    select,textarea{padding:12px 14px;border-radius:14px;border:1px solid #cfe0d3;font-family:inherit;font-size:1rem}
+    textarea{flex:1;min-height:52px;resize:vertical}
+    button{border:0;border-radius:14px;padding:12px 20px;background:linear-gradient(135deg,#114b28,#16a34a);color:#fff;font-weight:900;cursor:pointer}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:45;display:flex;gap:10px;padding:10px 14px;background:#fff;border-top:1px solid #cfe0d3}
+    .nav-img-btn{flex:1.15;min-width:0;height:112px;padding:2px;border-radius:16px;border:2px solid #cfe0d3;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;text-decoration:none}
+    .nav-img-btn img{width:100%;height:100%;object-fit:contain;transform:scale(1.22);display:block}
+    .nav-img-btn.active{border-color:#15803d}
+    .nav-logout-btn{padding:0 22px;height:112px;border-radius:16px;border:2px solid #cfe0d3;background:#eef6ef;color:#0f2116;text-decoration:none;font-weight:950;font-size:1.05rem;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+    @media(max-width:680px){.nav-img-btn,.nav-logout-btn{height:82px}.nav-img-btn img{transform:scale(1.14)}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <img src="{{ logo_url or '/static/images/logo-atmina.jpeg' }}" alt="أثمنة بلادي" onerror="this.onerror=null;this.src='/static/images/logo-atmina.svg';">
+        <span>المساعد الذكي - أثمنة بلادي</span>
+      </a>
+      <a href="/app" style="color:#15803d;font-weight:800;text-decoration:none;">العودة للمنتوجات</a>
+    </header>
+
+    <section class="card">
+      <div>
+        <label for="citySelect" style="font-weight:800;">المدينة:</label>
+        <select id="citySelect">
+          {% for c in cities %}
+            <option value="{{ c }}" {% if c == selected_city %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div id="chatBox" class="chat">
+        <div class="msg bot">مرحباً! سولني على أرخص الفواكه والخضار في أكادير أو أي مدينة بغيتي.</div>
+      </div>
+
+      <div class="composer">
+        <textarea id="promptInput" placeholder="مثال: شنو أرخص فاكهة في أكادير دابا؟"></textarea>
+        <button id="sendBtn" type="button">إرسال</button>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="/" class="nav-img-btn" title="الرئيسية"><img src="/static/nav/home.jpeg" alt="الرئيسية"></a>
+    <a href="/app" class="nav-img-btn" title="المنتوجات"><img src="/static/nav/products.jpeg" alt="المنتوجات"></a>
+    <a href="/stats" class="nav-img-btn" title="الإحصائيات"><img src="/static/nav/stats.jpeg" alt="الإحصائيات"></a>
+    <a href="/ai" class="nav-img-btn active" title="الذكاء الاصطناعي"><img src="/static/nav/ai.jpeg" alt="الذكاء الاصطناعي"></a>
+    <a href="/logout" class="nav-logout-btn" title="خروج">خروج</a>
+  </nav>
+
+  <script>
+    const chatBox = document.getElementById("chatBox");
+    const promptInput = document.getElementById("promptInput");
+    const citySelect = document.getElementById("citySelect");
+    const sendBtn = document.getElementById("sendBtn");
+
+    function addMsg(text, cls){
+      const div = document.createElement("div");
+      div.className = "msg " + cls;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function sendPrompt(){
+      const prompt = promptInput.value.trim();
+      if(!prompt) return;
+      addMsg(prompt, "user");
+      promptInput.value = "";
+      sendBtn.disabled = true;
+      try{
+        const res = await fetch("/api/ai", {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({ city: citySelect.value, prompt, quantities: {} })
+        });
+        const data = await res.json();
+        addMsg(data.reply || "ما كاينش رد حالياً.", "bot");
+      }catch(e){
+        addMsg("وقع خطأ في الاتصال بالمساعد الذكي.", "bot");
+      }finally{
+        sendBtn.disabled = false;
+      }
+    }
+
+    sendBtn.addEventListener("click", sendPrompt);
+    promptInput.addEventListener("keydown", (e) => {
+      if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendPrompt(); }
+    });
+  </script>
+</body>
+</html>

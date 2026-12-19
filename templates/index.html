@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>أثمنة بلادي</title>
+  <style>
+    :root{
+      --bg:#eef6ef;--bg2:#fbf7e8;--card:#ffffff;--ink:#0f2116;--muted:#52695b;
+      --g1:#114b28;--g2:#16a34a;--gold:#eab308;--line:#cfe0d3;
+      --shadow:0 24px 60px rgba(17,75,40,.14);
+    }
+    html[data-theme="dark"]{
+      --bg:#070d0a;--bg2:#0e1b14;--card:#111f18;--ink:#ecfdf5;--muted:#9cb6a6;
+      --g1:#0d3b20;--g2:#22c55e;--gold:#facc15;--line:#22382c;
+      --shadow:0 26px 64px rgba(0,0,0,.55);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg)}
+
+    body.mode-welcome{overflow-x:hidden;background:radial-gradient(circle at 20% 20%,var(--bg2),var(--bg) 65%);padding-bottom:136px}
+    .welcome-screen{
+      min-height:100dvh;width:100%;padding:32px 20px;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+      text-align:center;position:relative;overflow:hidden;
+    }
+    .welcome-orb{
+      position:absolute;width:520px;height:520px;border-radius:50%;filter:blur(90px);opacity:.24;pointer-events:none;
+      background:conic-gradient(from 90deg,var(--g2),var(--gold),var(--g1),var(--g2));
+      animation:orbSpin 18s linear infinite;
+    }
+    @keyframes orbSpin{to{transform:rotate(360deg)}}
+    .welcome-inner{position:relative;z-index:2;width:100%;max-width:860px;display:grid;gap:20px;justify-items:center}
+    .hero-logo{
+      width:clamp(150px,25vw,225px);height:clamp(150px,25vw,225px);border-radius:42px;object-fit:contain;background:#fff;padding:10px;
+      box-shadow:0 24px 50px rgba(17,75,40,.28);animation:floatHero 4s ease-in-out infinite;
+    }
+    .mk-mark{font-size:clamp(2rem,5vw,3.2rem);font-weight:950;letter-spacing:4px;color:var(--g2);line-height:1}
+    .hero-h1{margin:0;font-size:clamp(2.2rem,5.5vw,3.8rem);font-weight:950;line-height:1.15;color:var(--ink)}
+    .hero-p{margin:0;max-width:640px;font-size:clamp(1.05rem,2.3vw,1.3rem);color:var(--muted);font-weight:600;line-height:1.7}
+    .suggest-card{
+      width:100%;max-width:640px;background:var(--card);border:2px solid var(--line);
+      border-radius:26px;padding:22px;box-shadow:var(--shadow);text-align:right;display:grid;gap:12px;
+    }
+    .suggest-card h3{margin:0;font-size:1.25rem;color:var(--g1)}
+    html[data-theme="dark"] .suggest-card h3{color:var(--g2)}
+    .suggest-card textarea{
+      width:100%;padding:14px 16px;border-radius:16px;border:1px solid var(--line);
+      background:var(--bg);color:var(--ink);font-size:1rem;font-family:inherit;resize:vertical;min-height:92px;outline:none;
+    }
+    .suggest-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    @keyframes floatHero{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+    /* خلفية نظيفة بلا تراكب مع البطاقة المرسومة في الصورة */
+    body.mode-auth{
+      min-height:100dvh;
+      position:relative;
+      overflow-x:hidden;
+      background:radial-gradient(circle at 50% 20%,#165b33,#092214 75%);
+      display:flex;align-items:center;justify-content:center;padding:24px;
+    }
+    body.mode-auth::before{
+      content:"";
+      position:fixed;inset:0;z-index:0;pointer-events:none;
+      background:url('/static/images/agadir-auth.png') center / cover no-repeat;
+      filter:blur(10px) saturate(1.1);
+      transform:scale(1.06);
+      opacity:.34;
+    }
+    .auth-shell{
+      position:relative;z-index:1;
+      width:100%;max-width:460px;
+      background:rgba(255,255,255,.97);color:#0f2116;
+      border-radius:28px;padding:28px 24px;
+      box-shadow:0 30px 80px rgba(0,0,0,.55);
+      border:2px solid rgba(255,255,255,.92);
+    }
+    html[data-theme="dark"] .auth-shell{
+      background:rgba(12,24,18,.95);color:#ecfdf5;
+      border-color:rgba(250,204,21,.4);
+    }
+    .auth-top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+    .auth-pill{background:rgba(22,163,74,.14);color:var(--g1);border:1px solid rgba(22,163,74,.35);padding:5px 12px;border-radius:999px;font-size:.82rem;font-weight:900}
+    html[data-theme="dark"] .auth-pill{color:#86efac}
+    .auth-head{text-align:center;display:grid;gap:6px;margin-bottom:18px}
+    .auth-head img{width:84px;height:84px;border-radius:22px;object-fit:contain;background:#fff;padding:6px;margin:0 auto;box-shadow:0 12px 26px rgba(0,0,0,.16);animation:floatHero 3.5s ease-in-out infinite}
+    .auth-step{display:grid;gap:8px;padding:12px;border-radius:18px;background:rgba(238,246,239,.85);border:1px solid var(--line)}
+    html[data-theme="dark"] .auth-step{background:rgba(17,31,24,.82)}
+    .auth-label{font-size:.88rem;font-weight:900;color:var(--g1)}
+    html[data-theme="dark"] .auth-label{color:#86efac}
+    .auth-actions-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+    @media(max-width:520px){.auth-actions-grid{grid-template-columns:1fr}}
+
+    body.mode-app{padding-bottom:146px;background:radial-gradient(circle at 15% 5%,var(--bg2),var(--bg) 60%)}
+    .app-header{
+      position:sticky;top:0;z-index:35;display:flex;justify-content:space-between;align-items:center;
+      padding:14px 24px;background:linear-gradient(90deg,var(--g1),#1b6b3a);color:#fff;
+      box-shadow:0 10px 28px rgba(0,0,0,.18);
+    }
+    .app-brand{display:flex;align-items:center;gap:12px;font-weight:950;font-size:1.25rem}
+    .app-brand img{width:44px;height:44px;border-radius:12px;object-fit:contain;background:#fff;padding:2px}
+    .app-wrap{max-width:1280px;margin:24px auto;padding:0 18px}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:28px;box-shadow:var(--shadow)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:14px;padding:12px 16px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-weight:900;text-decoration:none;cursor:pointer;font-size:.98rem;transition:transform .14s ease,opacity .14s ease}
+    .btn:hover{transform:translateY(-1px)}
+    .btn:disabled{opacity:.65;cursor:not-allowed}
+    .btn.sm{padding:8px 12px;font-size:.86rem;border-radius:11px}
+    .btn.gold{background:linear-gradient(135deg,#eab308,#facc15);color:#111}
+    .btn.ghost{background:rgba(128,128,128,.16);color:inherit}
+    .form-box{display:grid;gap:12px}
+    input,select{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:.98rem;outline:none}
+    input:focus,select:focus{border-color:var(--g2);box-shadow:0 0 0 3px rgba(22,163,74,.16)}
+    .ok{background:#dcfce7;color:#14532d;padding:12px 14px;border-radius:14px;font-weight:800}
+    .err{background:#fee2e2;color:#7f1d1d;padding:12px 14px;border-radius:14px;font-weight:800}
+    .filters{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+      gap:22px;
+      align-items:start;
+    }
+    .card{
+      border:1px solid var(--line);
+      border-radius:28px;
+      padding:12px;
+      background:var(--card);
+      display:grid;
+      gap:10px;
+      box-shadow:0 14px 30px rgba(0,0,0,.08);
+    }
+    .card img.thumb{width:100%;height:170px;object-fit:cover;border-radius:16px}
+
+    .agadir-card-wrap{
+      position:relative;
+      width:100%;
+      aspect-ratio:1000 / 1380;
+      border-radius:26px;
+      overflow:hidden;
+      border:2px solid var(--g2);
+      background:#fff;
+    }
+    .agadir-card-wrap img{
+      width:100%;
+      height:100%;
+      object-fit:fill;
+      display:block;
+    }
+    .agadir-slot{
+      position:absolute;
+      color:#0f2116;
+      font-weight:950;
+      line-height:1.15;
+      display:flex;
+      align-items:center;
+      overflow:hidden;
+      background:transparent;
+      pointer-events:none;
+      text-shadow:0 1px 0 rgba(255,255,255,.9);
+    }
+    .agadir-name{top:45.0%;left:33.0%;width:49.0%;height:11.0%;font-size:1.25rem;justify-content:center;padding:0 10px;text-align:center;white-space:nowrap}
+    .agadir-price{top:58.5%;left:33.0%;width:49.0%;height:11.0%;font-size:1.12rem;color:#14532d;justify-content:center;padding:0 8px;text-align:center;white-space:nowrap}
+    .agadir-qty{top:74.5%;left:20.5%;width:24.0%;height:11.0%;font-size:1.05rem;justify-content:center;padding:0 4px;white-space:nowrap}
+    .agadir-comment-box{top:74.5%;left:59.0%;width:32.5%;height:11.0%;font-size:.82rem;justify-content:center;padding:0 8px;text-align:center}
+
+    .compare-box{border:1px solid var(--line);background:rgba(22,163,74,.08);border-radius:16px;padding:10px 12px;font-size:.9rem;display:grid;gap:4px}
+    .comment-form{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:10px 12px;display:grid;gap:8px}
+    .comment-row{display:flex;gap:8px;align-items:center}
+    .comment-row select{max-width:118px;padding:8px 10px;font-size:.88rem;border-radius:11px}
+    .comment-row input{padding:8px 10px;font-size:.88rem;border-radius:11px}
+    .comment-list{display:grid;gap:4px;font-size:.84rem;color:var(--muted)}
+    .comment-item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 9px;color:var(--ink)}
+
+    .badge{background:var(--gold);color:#111;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:950;width:fit-content}
+    .basket{margin-top:22px;padding:18px;border-radius:18px;border:1px solid var(--line);background:rgba(22,163,74,.12);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+
+    .bottom-nav{
+      position:fixed;bottom:0;left:0;right:0;z-index:45;
+      display:flex;gap:10px;padding:10px 14px;background:var(--card);border-top:1px solid var(--line);
+      box-shadow:0 -10px 28px rgba(0,0,0,.16);
+    }
+    .nav-img-btn{flex:1.15;min-width:0;height:112px;padding:2px;border-radius:16px;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;text-decoration:none}
+    .nav-img-btn img{width:100%;height:100%;object-fit:contain;transform:scale(1.22);display:block}
+    .nav-img-btn.active{border-color:var(--g2);box-shadow:0 0 0 3px rgba(22,163,74,.25)}
+    .nav-logout-btn{padding:0 22px;height:112px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-weight:950;font-size:1.05rem;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+
+    @media(max-width:680px){
+      .nav-img-btn,.nav-logout-btn{height:82px}
+      .nav-img-btn img{transform:scale(1.14)}
+      .agadir-name{font-size:1rem}
+      .agadir-price{font-size:.92rem}
+    }
+  </style>
+</head>
+<body class="{% if stage == 'welcome' %}mode-welcome{% elif stage == 'auth' %}mode-auth{% else %}mode-app{% endif %}">
+
+  {% if stage == "welcome" %}
+    <section class="welcome-screen" id="welcome-root">
+      <div class="welcome-orb"></div>
+      <div class="welcome-inner">
+        <img class="hero-logo" src="{{ logo_url or '/static/images/logo-atmina.jpeg' }}" alt="أثمنة بلادي" onerror="this.onerror=null;this.src='/static/images/logo-atmina.jpeg';">
+        <div class="mk-mark">أثمنة بلادي</div>
+        <h1 class="hero-h1">سيتم تحديث شيء جديد قريباً</h1>
+        <p class="hero-p">
+          منصة مغربية لمقارنة أثمنة الفواكه والخضار وحساب القفة اليومية.
+          كنحضرو دابا لتحديث جديد وبطاقات أكادير للفواكه.
+        </p>
+
+        <div class="suggest-card">
+          <h3>شنو بغيتونا نزيدو ليكم في الموقع؟</h3>
+          <textarea id="suggestionText" placeholder="اكتب اقتراحك هنا (منتوج، ميزة جديدة، ملاحظة)..."></textarea>
+          <div class="suggest-row">
+            <button type="button" class="btn" onclick="submitSuggestion()">إرسال الاقتراح</button>
+            <button type="button" class="btn ghost" id="theme-toggle">🌙 ليلي</button>
+            <span id="suggestionStatus" style="font-weight:800;color:var(--g2)"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="bottom-nav" aria-label="القائمة الرئيسية">
+      <a href="/?home=1" class="nav-img-btn active" title="الرئيسية"><img src="/static/nav/home.jpeg" alt="الرئيسية"></a>
+      <a href="/app" class="nav-img-btn" title="المنتوجات"><img src="/static/nav/products.jpeg" alt="المنتوجات"></a>
+      <a href="/stats" class="nav-img-btn" title="الإحصائيات"><img src="/static/nav/stats.jpeg" alt="الإحصائيات"></a>
+      <a href="/ai" class="nav-img-btn" title="الذكاء الاصطناعي"><img src="/static/nav/ai.jpeg" alt="الذكاء الاصطناعي"></a>
+      {% if user %}<a href="/logout" class="nav-logout-btn" title="خروج">خروج</a>{% endif %}
+    </nav>
+
+  {% elif stage == "auth" %}
+    <main class="auth-shell" id="auth-decor-root">
+      <div class="auth-top-bar">
+        <span class="auth-pill">📍 أكادير • دخول آمن</span>
+        <button type="button" class="btn sm ghost" id="theme-toggle">🌙 ليلي</button>
+      </div>
+
+      <div class="auth-head">
+        <img src="{{ logo_url or '/static/images/logo-atmina.jpeg' }}" alt="أثمنة بلادي" onerror="this.onerror=null;this.src='/static/images/logo-atmina.jpeg';">
+        <h2 style="margin:0;font-size:1.75rem;font-weight:950">تسجيل الدخول عبر Gmail ✉️</h2>
+        <small style="opacity:.82;font-weight:700">تأكيد هويتكم عبر رمز تحقق من 6 أرقام</small>
+      </div>
+
+      {% if info %}<div class="ok" style="margin-bottom:12px">{{ info }}</div>{% endif %}
+      {% if error %}<div class="err" style="margin-bottom:12px">{{ error }}</div>{% endif %}
+
+      <form method="post" class="form-box" id="authForm">
+        <div class="auth-step">
+          <label class="auth-label" for="authEmail">1. البريد الإلكتروني Gmail</label>
+          <input id="authEmail" type="email" name="email" value="{{ email or '' }}" placeholder="example@gmail.com" required autocomplete="email">
+          <button class="btn" type="submit" name="action" value="send_otp" data-submit-label="جاري الإرسال...">📨 إرسال الكود</button>
+        </div>
+
+        <div class="auth-step">
+          <label class="auth-label" for="authCode">2. رمز التحقق</label>
+          <input id="authCode" type="text" name="code" inputmode="numeric" maxlength="8" placeholder="رمز التحقق (6 أرقام)" autocomplete="one-time-code">
+          <div class="auth-actions-grid">
+            <button class="btn" type="submit" name="action" value="verify" data-submit-label="جاري التحقق...">✅ تأكيد والدخول</button>
+            <button class="btn gold" type="submit" name="action" value="resend_otp" formnovalidate data-submit-label="إعادة الإرسال...">🔁 إعادة إرسال الكود</button>
+          </div>
+        </div>
+      </form>
+    </main>
+
+  {% elif stage == "onboarding" %}
+    <header class="app-header">
+      <div class="app-brand"><img src="{{ logo_url or '/static/images/logo-atmina.jpeg' }}" alt="أثمنة بلادي" onerror="this.onerror=null;this.src='/static/images/logo-atmina.jpeg';"><span>أثمنة بلادي</span></div>
+      <button type="button" class="btn ghost" id="theme-toggle" style="color:#fff">🌙 ليلي</button>
+    </header>
+    <div class="app-wrap">
+      <main class="panel" style="max-width:520px;margin:24px auto">
+        <h2>إكمال الملف الشخصي 👤</h2>
+        {% if error %}<div class="err">{{ error }}</div>{% endif %}
+        <form method="post" class="form-box">
+          <input type="text" name="full_name" placeholder="الاسم ديالك" required>
+          <select name="city">{% for c in cities %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select>
+          <input type="text" value="الصفة: مواطن" readonly>
+          <button class="btn">الدخول إلى الموقع</button>
+        </form>
+      </main>
+    </div>
+
+  {% else %}
+    <header class="app-header">
+      <div class="app-brand"><img src="{{ logo_url or '/static/images/logo-atmina.jpeg' }}" alt="أثمنة بلادي" onerror="this.onerror=null;this.src='/static/images/logo-atmina.jpeg';"><span>أثمنة بلادي</span></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="btn ghost" id="theme-toggle" style="color:#fff">🌙 ليلي</button>
+        <a class="btn ghost" href="/logout" style="color:#fff">خروج</a>
+      </div>
+    </header>
+
+    <div class="app-wrap">
+      <main class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+          <div>
+            <h2 style="margin:0">مرحباً {{ user.full_name }} — {{ selected_city }}</h2>
+            <small style="color:var(--muted)">الحساب: مواطن</small>
+          </div>
+          <a class="btn" href="{{ whatsapp_url }}" target="_blank" rel="noopener">مشاركة واتساب 💬</a>
+        </div>
+
+        <form method="get" class="filters">
+          <select name="city" style="max-width:220px">{% for c in cities %}<option value="{{ c }}" {% if c == selected_city %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+          <select name="category" style="max-width:170px">
+            <option value="الكل" {% if category == "الكل" %}selected{% endif %}>الكل</option>
+            <option value="فواكه" {% if category == "فواكه" %}selected{% endif %}>فواكه</option>
+            <option value="خضار" {% if category == "خضار" %}selected{% endif %}>خضار</option>
+          </select>
+          <input type="text" name="q" value="{{ query or '' }}" placeholder="ابحث عن منتوج..." style="max-width:240px">
+          <button class="btn">تطبيق</button>
+        </form>
+
+        <div class="grid">
+          {% for it in items %}
+            <article class="card">
+              {% if it.is_agadir_fruit_card %}
+                <div class="agadir-card-wrap">
+                  <img src="{{ it.image_url }}" alt="أكادير - {{ it.item_name }}" loading="lazy" onerror="this.onerror=null;this.src='/static/images/cards/agadir.png';">
+                  <div class="agadir-slot agadir-name">{{ it.item_name }}</div>
+                  <div class="agadir-slot agadir-price">{{ it.price_dh }} درهم/كغ</div>
+                  <div class="agadir-slot agadir-qty"><span class="live-qty" data-item="{{ it.item_name }}">0</span> كغ</div>
+                  <div class="agadir-slot agadir-comment-box" data-comment-preview="{{ it.item_name }}">
+                    {% if it.latest_comment %}
+                      {{ it.latest_comment.rating }}: {{ it.latest_comment.comment }}
+                    {% else %}
+                      حط تعليقك على الثمن
+                    {% endif %}
+                  </div>
+                </div>
+              {% else %}
+                <img class="thumb" src="{{ it.image_url }}" alt="{{ it.item_name }}" loading="lazy" onerror="this.onerror=null;this.src='/static/images/fruits/default-fruit.svg';">
+                <strong>{{ it.item_name }}</strong>
+                <div>{{ it.price_dh }} درهم / كغ</div>
+                {% if it.is_cheapest_in_morocco %}<span class="badge">الأرخص في المغرب ⭐</span>{% endif %}
+              {% endif %}
+
+              <div class="compare-box">
+                <div><strong>📊 المقارنة:</strong> أرخص مدينة هي <strong>{{ it.cheapest_city }}</strong> ({{ it.min_price_dh }} درهم/كغ)</div>
+                <div>
+                  {% if it.is_cheapest_in_morocco %}
+                    <span class="badge">الأرخص في المغرب ⭐</span>
+                  {% else %}
+                    الفرق في {{ selected_city }}: <strong>+{{ it.diff_dh }} درهم/كغ</strong>
+                  {% endif %}
+                </div>
+              </div>
+
+              <input type="number" min="0" step="0.5" value="0" data-item="{{ it.item_name }}" class="qty" placeholder="الكمية (كغ)">
+
+              <div class="comment-form">
+                <div class="comment-row">
+                  <select class="cmt-rating" data-item="{{ it.item_name }}">
+                    <option value="زوين">زوين 👍</option>
+                    <option value="متوسط" selected>متوسط ⚖️</option>
+                    <option value="خايب">خايب 👎</option>
+                  </select>
+                  <input type="text" class="cmt-input" data-item="{{ it.item_name }}" placeholder="واش الثمن زوين ولا خايب؟">
+                  <button type="button" class="btn sm" onclick="submitComment('{{ it.item_name|e }}')">إرسال</button>
+                </div>
+                <div class="comment-list" data-comments="{{ it.item_name }}">
+                  {% for c in it.comments %}
+                    <div class="comment-item"><strong>[{{ c.rating }}]</strong> {{ c.comment }}</div>
+                  {% endfor %}
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        <div class="basket">
+          <div><strong>مجموع السلة:</strong> <span id="total">0</span> درهم</div>
+          <button class="btn" id="calc" type="button">احسب السلة</button>
+        </div>
+      </main>
+    </div>
+
+    <nav class="bottom-nav" aria-label="القائمة الرئيسية">
+      <a href="/?home=1" class="nav-img-btn" title="الرئيسية"><img src="/static/nav/home.jpeg" alt="الرئيسية"></a>
+      <a href="/app" class="nav-img-btn active" title="المنتوجات"><img src="/static/nav/products.jpeg" alt="المنتوجات"></a>
+      <a href="/stats" class="nav-img-btn" title="الإحصائيات"><img src="/static/nav/stats.jpeg" alt="الإحصائيات"></a>
+      <a href="/ai" class="nav-img-btn" title="الذكاء الاصطناعي"><img src="/static/nav/ai.jpeg" alt="الذكاء الاصطناعي"></a>
+      <a href="/logout" class="nav-logout-btn" title="خروج">خروج</a>
+    </nav>
+  {% endif %}
+
+  <script>
+    const htmlEl = document.documentElement;
+    const themeBtn = document.getElementById("theme-toggle");
+    const savedTheme = localStorage.getItem("atmina_theme") || "light";
+    function applyTheme(t){
+      htmlEl.dataset.theme = t;
+      localStorage.setItem("atmina_theme", t);
+      if(themeBtn) themeBtn.textContent = t === "dark" ? "☀️ نهاري" : "🌙 ليلي";
+    }
+    applyTheme(savedTheme);
+    if(themeBtn) themeBtn.addEventListener("click", () => applyTheme(htmlEl.dataset.theme === "dark" ? "light" : "dark"));
+
+    const authForm = document.getElementById("authForm");
+    if(authForm){
+      let clickedBtn = null;
+      authForm.querySelectorAll("button[type='submit']").forEach(btn => {
+        btn.addEventListener("click", () => { clickedBtn = btn; });
+      });
+      authForm.addEventListener("submit", (e) => {
+        const emailInput = document.getElementById("authEmail");
+        const codeInput = document.getElementById("authCode");
+        const action = clickedBtn ? clickedBtn.value : "";
+        if(emailInput) emailInput.value = emailInput.value.trim().toLowerCase();
+        if(action === "verify" && codeInput && !codeInput.value.trim()){
+          e.preventDefault();
+          codeInput.focus();
+          return;
+        }
+        if(clickedBtn && clickedBtn.dataset.submitLabel){
+          const label = clickedBtn.dataset.submitLabel;
+          setTimeout(() => {
+            clickedBtn.disabled = true;
+            clickedBtn.textContent = label;
+          }, 0);
+        }
+      });
+    }
+
+    (function trackSession(){
+      const visits = Number(localStorage.getItem("atmina_visits") || "0") + 1;
+      localStorage.setItem("atmina_visits", String(visits));
+      const start = Date.now();
+      window.addEventListener("beforeunload", () => {
+        const sec = Math.max(1, Math.round((Date.now() - start) / 1000));
+        const prevTotal = Number(localStorage.getItem("atmina_total_sec") || "0");
+        const prevCount = Number(localStorage.getItem("atmina_sessions") || "0");
+        localStorage.setItem("atmina_total_sec", String(prevTotal + sec));
+        localStorage.setItem("atmina_sessions", String(prevCount + 1));
+      });
+    })();
+
+    async function submitSuggestion(){
+      const el = document.getElementById("suggestionText");
+      const status = document.getElementById("suggestionStatus");
+      const text = (el.value || "").trim();
+      if(!text){ status.textContent = "اكتب اقتراحك أولاً."; return; }
+      try{
+        const res = await fetch("/api/suggestions", {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({ suggestion:text, city:"{{ selected_city or 'أكادير' }}" })
+        });
+        const data = await res.json();
+        status.textContent = data.message || data.error || "تم.";
+        if(data.ok) el.value = "";
+      }catch(e){
+        status.textContent = "تعذر إرسال الاقتراح.";
+      }
+    }
+
+    async function submitComment(itemName){
+      const ratingEl = document.querySelector(`.cmt-rating[data-item="${CSS.escape(itemName)}"]`);
+      const inputEl = document.querySelector(`.cmt-input[data-item="${CSS.escape(itemName)}"]`);
+      const listEl = document.querySelector(`.comment-list[data-comments="${CSS.escape(itemName)}"]`);
+      const previewEl = document.querySelector(`[data-comment-preview="${CSS.escape(itemName)}"]`);
+      const rating = ratingEl ? ratingEl.value : "متوسط";
+      const comment = inputEl ? inputEl.value.trim() : "";
+      if(!comment) return;
+
+      const res = await fetch("/api/comments", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          city:"{{ selected_city or 'أكادير' }}",
+          item_name:itemName,
+          rating,
+          comment
+        })
+      });
+      const data = await res.json();
+      if(data.ok){
+        if(listEl){
+          const div = document.createElement("div");
+          div.className = "comment-item";
+          div.innerHTML = `<strong>[${data.rating}]</strong> ${data.comment}`;
+          listEl.prepend(div);
+        }
+        if(previewEl){
+          previewEl.textContent = `${data.rating}: ${data.comment}`;
+        }
+        if(inputEl) inputEl.value = "";
+      }
+    }
+
+    document.querySelectorAll(".qty").forEach(input => {
+      input.addEventListener("input", () => {
+        const item = input.dataset.item;
+        document.querySelectorAll(`.live-qty[data-item="${CSS.escape(item)}"]`).forEach(el => {
+          el.textContent = input.value || "0";
+        });
+      });
+    });
+
+    function collectQuantities(){
+      const quantities = {};
+      document.querySelectorAll(".qty").forEach(el => {
+        const v = parseFloat(el.value || "0");
+        if(v > 0) quantities[el.dataset.item] = v;
+      });
+      return quantities;
+    }
+
+    const calc = document.getElementById("calc");
+    if(calc){
+      calc.addEventListener("click", async () => {
+        const res = await fetch("/api/basket", {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({ city:"{{ selected_city or 'أكادير' }}", quantities:collectQuantities() })
+        });
+        const data = await res.json();
+        document.getElementById("total").textContent = data.total_dh;
+      });
+    }
+  </script>
+</body>
+</html>
